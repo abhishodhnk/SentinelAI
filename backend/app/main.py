@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -10,12 +12,13 @@ from app.api.rag import router as rag_router
 from app.core.config import settings
 from app.db.session import init_db
 
-app = FastAPI(title=settings.api_title, version=settings.api_version)
 
-
-@app.on_event("startup")
-def _startup() -> None:
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     init_db()
+    yield
+
+app = FastAPI(title=settings.api_title, version=settings.api_version, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -31,3 +34,4 @@ app.include_router(alerts_router)
 app.include_router(incidents_router)
 app.include_router(dashboard_router)
 app.include_router(rag_router)
+

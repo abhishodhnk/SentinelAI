@@ -44,3 +44,9 @@ class HashEmbeddingFunction:
 
     def __call__(self, input: Iterable[str]) -> list[list[float]]:  # chromadb embedding hook
         return [self._embed_one(text) for text in input]
+
+    def embed_documents(self, input: list[str]) -> list[list[float]]:
+        return [self._embed_one(text) for text in input]
+
+    def embed_query(self, input: list[str]) -> list[list[float]]:
+        return [self._embed_one(text) for text in input]
